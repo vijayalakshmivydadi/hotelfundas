@@ -14,6 +14,7 @@ import com.example.demo.repository.CustomerRepository;
 import com.example.demo.repository.CustomerUserRepository;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -45,7 +46,8 @@ public class CustomerService {
         this.customerRepository = customerRepository;
         this.customerUserRepository = customerUserRepository;
     }
-    
+
+    @Cacheable(value = "customers",key = "#id")
     public CustomerResponse saveCustomer(Long id, CreateCustomerRequest request) {
         Customer customer;
         // if(StringUtils.isEmpty(request.getPhone()) || StringUtils.isEmpty(request.getEmail()) || StringUtils.isEmpty(request.getName())) {
@@ -56,6 +58,7 @@ public class CustomerService {
             customer = customerRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
         } else {
+            System.out.println("inside else to create new customer");
             // Create new customer
             customer = new Customer();
 
@@ -71,6 +74,7 @@ public class CustomerService {
         }
         
         setCustomerFields(customer, request);
+        System.out.println("customer after setting "+ customer);
         
         if (id == null) {
             customer.setCreatedAt(LocalDateTime.now());
@@ -80,13 +84,18 @@ public class CustomerService {
         Customer savedCustomer = customerRepository.save(customer);
         return convertToResponse(savedCustomer);
     }
-    
+
+    @Cacheable(value = "customers", key= "#id")
     public CustomerResponse getCustomerById(Long id) {
         return customerRepository.findById(id)
             .map(this::convertToResponse)
             .orElseThrow(() -> new EntityNotFoundException("Customer not found"));
     }
-    
+
+    @Cacheable(
+            value = "customerPages",
+            key = "#pageable.pageNumber",
+            condition = "#pageable.pageNumber <= 1")
     @Transactional
     public Page<CustomerResponse> searchCustomers(String name, String code, Pageable pageable) {
         Page<Customer> customers;
@@ -102,7 +111,8 @@ public class CustomerService {
         
         return customers.map(this::convertToResponse);
     }
-    
+
+    @Cacheable(value = "customers",key = "#id")
     public void deleteCustomer(Long id) {
         Customer customer = customerRepository.findById(id)
             .orElseThrow(() -> new RuntimeException("Customer not found"));
@@ -112,11 +122,14 @@ public class CustomerService {
     }
     
     private void setCustomerFields(Customer customer, CreateCustomerRequest request) {
+        System.out.println("inside set customer fields");
         // Basic Information
         customer.setName(request.getName());
         customer.setCode(request.getCode());
         customer.setEmail(request.getEmail());
         customer.setPhone(request.getPhone());
+        customer.setBranchId(request.getBranchId());
+        customer.setDrivingLicense(request.getDrivingLicense());
        
         // Addresses
         customer.setShippingAddress(request.getShippingAddress());
@@ -202,6 +215,7 @@ public class CustomerService {
             
         response.setCreatedAt(customer.getCreatedAt());
         response.setUpdatedAt(customer.getUpdatedAt());
+        System.out.println("Converted customer response: " + response);
         return response;
     }
 
