@@ -2,6 +2,7 @@ package com.example.demo.controller;
 
 import com.example.demo.dto.customer.CreateCustomerRequest;
 import com.example.demo.dto.customer.CustomerResponse;
+import com.example.demo.service.Audit;
 import com.example.demo.service.CustomerService;
 import com.example.demo.entity.customer.CustomerType;
 import org.slf4j.LoggerFactory;
@@ -49,7 +50,8 @@ public class CustomerController {
     public ResponseEntity<CustomerResponse> getCustomer(@PathVariable Long id) {
         return ResponseEntity.ok(customerService.getCustomerById(id));
     }
-    
+
+    @Audit
     @GetMapping
     public ResponseEntity<Page<CustomerResponse>> getAllCustomers(
             @RequestParam(required = false) String name,
