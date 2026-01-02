@@ -2,8 +2,10 @@ package com.example.demo.controller;
 
 import com.example.demo.dto.customer.CreateCustomerRequest;
 import com.example.demo.dto.customer.CustomerResponse;
+import com.example.demo.service.Audit;
 import com.example.demo.service.CustomerService;
 import com.example.demo.entity.customer.CustomerType;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -20,6 +22,7 @@ import org.springframework.http.HttpStatus;
 import com.example.demo.entity.customer.Customer;
 import com.example.demo.dto.customer.CreateCustomerUserRequest;
 import com.example.demo.dto.customer.CustomerUserResponse;
+import org.slf4j.Logger;
 
 @RestController
 @RequestMapping("/api/customers")
@@ -32,6 +35,8 @@ public class CustomerController {
     public CustomerController(CustomerService customerService) {
         this.customerService = customerService;
     }
+
+    private final Logger log = LoggerFactory.getLogger(CustomerController.class);
     
     @PostMapping
     public ResponseEntity<CustomerResponse> saveCustomer(
@@ -45,19 +50,20 @@ public class CustomerController {
     public ResponseEntity<CustomerResponse> getCustomer(@PathVariable Long id) {
         return ResponseEntity.ok(customerService.getCustomerById(id));
     }
-    
+
+    @Audit
     @GetMapping
     public ResponseEntity<Page<CustomerResponse>> getAllCustomers(
             @RequestParam(required = false) String name,
             @RequestParam(required = false) String code,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "100") int size,
-            @RequestParam(defaultValue = "name") String sortBy,
+            @RequestParam(defaultValue = "id") String sortBy,
             @RequestParam(defaultValue = "asc") String sortDirection) {
         
         Sort.Direction direction = sortDirection.equalsIgnoreCase("desc") ? 
             Sort.Direction.DESC : Sort.Direction.ASC;
-        Pageable pageable = PageRequest.of(page, 100, Sort.by(direction, sortBy));
+        Pageable pageable = PageRequest.of(page, size, Sort.by(direction, sortBy));
         
         return ResponseEntity.ok(customerService.searchCustomers(name, code, pageable));
     }

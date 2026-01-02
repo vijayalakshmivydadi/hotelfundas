@@ -23,6 +23,8 @@ public class Customer extends BaseEntity {
     private String name;
 
     private String tradeName;
+    private Long branchId;
+    private String drivingLicense;
 
   
     private String code;
@@ -175,7 +177,20 @@ public class Customer extends BaseEntity {
 
     public void setTradeName(String tradeName) {
         this.tradeName = tradeName;
-    }       
+    }
+    public Long getBranchId() {
+        return branchId;
+    }
+    public void setBranchId(Long branch) {
+        this.branchId = branch;
+    }
+
+    public String getDrivingLicense() {
+        return drivingLicense;
+    }
+    public void setDrivingLicense(String drivingLicense) {
+        this.drivingLicense = drivingLicense;
+    }
 
 
 } 

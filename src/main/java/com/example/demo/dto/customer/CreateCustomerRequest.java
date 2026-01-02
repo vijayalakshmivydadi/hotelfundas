@@ -18,6 +18,8 @@ public class CreateCustomerRequest {
     @NotBlank(message = "Phone is required")
     private String phone;
     private Long branchId;
+
+    private String drivingLicense;
     
     // Addresses
     private Address shippingAddress;
@@ -129,5 +131,13 @@ public class CreateCustomerRequest {
 
     public void setBranchId(Long branchId) {
         this.branchId = branchId;
-    }   
+    }
+
+    public void setDrivingLicense(String drivingLicense) {
+        this.drivingLicense = drivingLicense;
+    }
+
+    public String getDrivingLicense() {
+        return drivingLicense;
+    }
 } 

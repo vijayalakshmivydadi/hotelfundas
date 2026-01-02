@@ -36,8 +36,16 @@ public abstract class BaseEntity {
     protected void onCreate() {
         createdAt = LocalDateTime.now();
         updatedAt = LocalDateTime.now();
-        createdBy = UserContext.getCurrentUser().getUserId();
-        updatedBy = UserContext.getCurrentUser().getUserId();
+        var current = UserContext.getCurrentUser();
+        if (current != null && current.getUserId() != null) {
+            createdBy = current.getUserId();
+            updatedBy = current.getUserId();
+        }else{
+            createdBy = 1000000L;
+            updatedBy = 1000000L;
+        }
+//        createdBy = UserContext.getCurrentUser().getUserId();
+//        updatedBy = UserContext.getCurrentUser().getUserId();
         
     }
 
